@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Modern Activity Tracker</title>
+    <style>
+        :root {
+            --primary-color: #6366f1;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --success: #22c55e;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+
+        .container {
+            background: var(--card-bg);
+            padding: 2rem;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.05);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h2 {
+            margin-top: 0;
+            font-size: 1.5rem;
+            text-align: center;
+            color: var(--primary-color);
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0;
+        }
+
+        li {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 10px;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+        }
+
+        li:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        input[type="checkbox"] {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: var(--primary-color);
+            margin-right: 12px;
+        }
+
+        .completed {
+            background-color: #f1f5f9;
+            color: var(--text-muted);
+            text-decoration: line-through;
+            border-color: transparent;
+        }
+
+        /* Progress Bar Styling */
+        .progress-container {
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .progress-bar-bg {
+            background: #e2e8f0;
+            height: 8px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+
+        #progress-fill {
+            background: var(--primary-color);
+            height: 100%;
+            width: 0%;
+            transition: width 0.4s ease;
+        }
+
+        #progress-text {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .reset-btn {
+            display: block;
+            width: 100%;
+            margin-top: 20px;
+            padding: 10px;
+            background: none;
+            border: 1px dashed var(--text-muted);
+            color: var(--text-muted);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+
+        .reset-btn:hover {
+            background: #fff1f2;
+            border-color: #f43f5e;
+            color: #f43f5e;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Activity Tracker</h2>
+
+    <ul id="activityList"></ul>
+
+    <div class="progress-container">
+        <div class="progress-bar-bg">
+            <div id="progress-fill"></div>
+        </div>
+        <p id="progress-text"></p>
+    </div>
+
+    <button class="reset-btn" onclick="resetActivities()">Reset All Progress</button>
+</div>
+
+<script>
+    let activities = [
+        { id: 1, name: "Wake up early", completed: false },
+        { id: 2, name: "Exercise", completed: false },
+        { id: 3, name: "Study JavaScript", completed: false },
+        { id: 4, name: "Build project", completed: false }
+    ];
+
+    function init() {
+        const saved = localStorage.getItem("activities");
+        if (saved) {
+            activities = JSON.parse(saved);
+        }
+        displayActivities();
+    }
+
+    function displayActivities() {
+        let list = document.getElementById("activityList");
+        list.innerHTML = "";
+
+        activities.forEach((activity, index) => {
+            let li = document.createElement("li");
+            if (activity.completed) li.classList.add("completed");
+
+            let checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.checked = activity.completed;
+
+            checkbox.addEventListener("change", () => {
+                activities[index].completed = checkbox.checked;
+                localStorage.setItem("activities", JSON.stringify(activities));
+                displayActivities();
+            });
+
+            li.appendChild(checkbox);
+            li.appendChild(document.createTextNode(activity.name));
+            list.appendChild(li);
+        });
+
+        updateProgress();
+    }
+
+    function updateProgress() {
+        let completedCount = activities.filter(a => a.completed).length;
+        let total = activities.length;
+        let percentage = total === 0 ? 0 : (completedCount / total) * 100;
+
+        // Update Progress Bar
+        document.getElementById("progress-fill").style.width = percentage + "%";
+        
+        // Update Text
+        let text = document.getElementById("progress-text");
+        text.innerText = `${completedCount} of ${total} tasks finished`;
+
+        if (completedCount === total && total > 0) {
+            text.innerText = "All done! Great job! 🎉";
+            text.style.color = "var(--success)";
+        } else {
+            text.style.color = "var(--text-muted)";
+        }
+    }
+
+    function resetActivities() {
+        activities.forEach(a => a.completed = false);
+        localStorage.setItem("activities", JSON.stringify(activities));
+        displayActivities();
+    }
+
+    init();
+</script>
+
+</body>
+</html>
